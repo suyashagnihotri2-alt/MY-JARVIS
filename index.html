@@ -1,1 +1,313 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
+<title>J.A.R.V.I.S. | Personal AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 50% 35%, #10284b, #050b16 65%);
+  color: #e8f7ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 25px 18px;
+  text-align: center;
+  border-bottom: 1px solid #173d62;
+  letter-spacing: 4px;
+}
+
+header h1 {
+  color: #61caff;
+  font-size: 27px;
+  text-shadow: 0 0 18px #168cff;
+  margin: 0 0 8px;
+}
+
+.status {
+  color: #58ffbe;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 25px 18px;
+  text-align: center;
+}
+
+.reactor {
+  width: 220px;
+  height: 220px;
+  margin: 28px auto;
+  border: 7px solid #328eff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px #168cff,
+              inset 0 0 25px #168cff;
+  animation: pulse 3s infinite ease-in-out;
+  position: relative;
+}
+
+.reactor::before {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border: 3px solid #55eaff;
+  border-radius: 50%;
+  animation: spin 8s linear infinite;
+}
+
+.reactor::after {
+  content: "";
+  position: absolute;
+  inset: 32px;
+  border: 2px dashed #4d9eff;
+  border-radius: 50%;
+  animation: spin 12s linear infinite reverse;
+}
+
+.core {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #78eaff;
+  box-shadow: 0 0 35px #36cfff;
+  z-index: 1;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: .85; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+h2 {
+  letter-spacing: 4px;
+  color: #75cfff;
+}
+
+.subtitle {
+  color: #829db9;
+  font-size: 13px;
+}
+
+.panel {
+  margin-top: 28px;
+  padding: 18px;
+  border: 1px solid #20517d;
+  border-radius: 16px;
+  background: rgba(12, 27, 48, .85);
+  text-align: left;
+}
+
+#messages {
+  min-height: 110px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.message { margin: 12px 0; }
+.jarvis { color: #65d9ff; }
+.user { color: #ffffff; }
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #071426;
+  color: white;
+  border: 1px solid #28608e;
+  border-radius: 9px;
+  padding: 13px;
+  font-size: 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 13px;
+  background: #168cff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active { transform: scale(.96); }
+
+#mic {
+  width: 100%;
+  margin-top: 15px;
+  background: linear-gradient(90deg,#1264c7,#19b9e9);
+  padding: 17px;
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+footer {
+  text-align: center;
+  color: #52728f;
+  padding: 30px;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+  <div class="reactor">
+    <div class="core"></div>
+  </div>
+
+  <h2>GOOD DAY, SIR.</h2>
+  <p class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+  <button id="mic">🎙 ACTIVATE MICROPHONE</button>
+
+  <div class="panel">
+    <strong style="color:#63cfff;">JARVIS COMMUNICATION</strong>
+    <div id="messages">
+      <div class="message jarvis">
+        JARVIS: Good day, sir. All systems are ready.
+        How may I assist you?
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="question" placeholder="Talk to JARVIS...">
+      <button id="send">SEND</button>
+    </div>
+  </div>
+</main>
+
+<footer>STARK TECHNOLOGY • PERSONAL AI INTERFACE</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const question = document.getElementById("question");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.rate = 0.95;
+  voice.pitch = 0.85;
+  speechSynthesis.speak(voice);
+}
+
+function reply(text) {
+  const q = text.toLowerCase();
+  let answer;
+
+  if (q.includes("hello") || q.includes("hi")) {
+    answer = "Hello, sir. It is wonderful to hear from you.";
+  } else if (q.includes("your name")) {
+    answer = "I am JARVIS, your personal digital assistant.";
+  } else if (q.includes("time")) {
+    answer = "The current time is " +
+      new Date().toLocaleTimeString();
+  } else if (q.includes("date")) {
+    answer = "Today is " +
+      new Date().toLocaleDateString();
+  } else if (q.includes("how are you")) {
+    answer = "All systems operational, sir. Thank you for asking.";
+  } else if (q.includes("who made you")) {
+    answer = "I was created by my boss, sir.";
+  } else {
+    answer = "I have received your message, sir. My advanced AI brain has not been connected yet.";
+  }
+
+  addMessage("JARVIS: " + answer, "jarvis");
+  speak(answer);
+}
+
+function sendMessage() {
+  const text = question.value.trim();
+  if (!text) return;
+
+  addMessage("YOU: " + text, "user");
+  question.value = "";
+  reply(text);
+}
+
+document.getElementById("send").onclick = sendMessage;
+
+question.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+
+document.getElementById("mic").onclick = () => {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice recognition is not supported in this browser. Please use the text box.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    document.getElementById("mic").textContent =
+      "🔴 LISTENING...";
+  };
+
+  recognition.onresult = event => {
+    question.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = () => {
+    alert("Microphone error. Please try again.");
+  };
+
+  recognition.onend = () => {
+    document.getElementById("mic").textContent =
+      "🎙 ACTIVATE MICROPHONE";
+  };
+
+  recognition.start();
+};
+</script>
+
+</body>
+</html>
